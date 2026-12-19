@@ -26,7 +26,7 @@ jobs:
         working-directory: LY5000D_android
         run: |
           set -o pipefail
-          yes | buildozer -v android debug 2>&1 | tee build.log
+          (yes || true) | buildozer -v android debug 2>&1 | tee build.log
       - name: Show build error
         if: failure()
         working-directory: LY5000D_android
