@@ -31,13 +31,15 @@ jobs:
         if: failure()
         working-directory: LY5000D_android
         run: |
-          {
-            echo '## Build log tail'
-            echo '```'
-            tail -n 80 build.log 2>/dev/null || echo 'no build.log'
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-          grep -iE "error|exception|failed|not found" build.log 2>/dev/null | tail -n 10 | while IFS= read -r l; do echo "::error::$l"; done || true
+          enc() { sed 's/%/%25/g; s/\r//g' | sed ':a;N;$!ba;s/\n/%0A/g'; }
+          if [ -f build.log ]; then
+            w=$(grep -n -A 25 -iE "What went wrong|BUILD FAILED|Traceback" build.log | tail -n 60 | enc)
+            [ -n "$w" ] && echo "::error title=what went wrong::$w"
+            t=$(tail -n 60 build.log | enc)
+            echo "::error title=log tail::$t"
+          else
+            echo "::error::no build.log"
+          fi
       - uses: actions/upload-artifact@v4
         if: success()
         with:
