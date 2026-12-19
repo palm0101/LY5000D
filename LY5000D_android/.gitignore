@@ -1,0 +1,6 @@
+bin/
+.buildozer/
+__pycache__/
+*.pyc
+setup_workflow.bat
+!buildozer.spec
