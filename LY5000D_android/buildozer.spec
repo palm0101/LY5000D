@@ -15,6 +15,9 @@ android.archs = arm64-v8a
 android.allow_backup = 1
 android.accept_sdk_license = True
 
+# 固定 python-for-android 版本，配套 Kivy 2.3.0 / Python 3.11
+p4a.branch = v2024.01.21
+
 [buildozer]
 log_level = 2
 warn_on_root = 0
