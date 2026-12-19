@@ -6,6 +6,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -48,3 +50,12 @@ jobs:
         with:
           name: LY5000D-apk
           path: android/bin/*.apk
+      - name: Publish to Releases
+        if: success()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: 安卓版 APK #${{ github.run_number }}
+          body: 手机浏览器打开本页，点下面的 .apk 下载安装（无需登录）。
+          files: android/bin/*.apk
+          make_latest: true
