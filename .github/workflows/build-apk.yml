@@ -1,5 +1,8 @@
 name: Build APK
-on: [push, workflow_dispatch]
+on:
+  push:
+    paths: ['android/**', '.github/workflows/build-apk.yml']
+  workflow_dispatch:
 jobs:
   build:
     runs-on: ubuntu-22.04
@@ -21,15 +24,15 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/.buildozer
-          key: buildozer-${{ hashFiles('LY5000D_android/buildozer.spec') }}
+          key: buildozer-${{ hashFiles('android/buildozer.spec') }}
       - name: Build APK
-        working-directory: LY5000D_android
+        working-directory: android
         run: |
           set -o pipefail
           (yes || true) | buildozer -v android debug 2>&1 | tee build.log
       - name: Show build error
         if: failure()
-        working-directory: LY5000D_android
+        working-directory: android
         run: |
           enc() { sed 's/%/%25/g; s/\r//g' | sed ':a;N;$!ba;s/\n/%0A/g'; }
           if [ -f build.log ]; then
@@ -44,4 +47,4 @@ jobs:
         if: success()
         with:
           name: LY5000D-apk
-          path: LY5000D_android/bin/*.apk
+          path: android/bin/*.apk

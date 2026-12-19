@@ -1,0 +1,27 @@
+name: Build Windows EXE
+on:
+  push:
+    paths: ['windows/**', '.github/workflows/build-exe.yml']
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install
+        working-directory: windows
+        run: python -m pip install -r requirements.txt pyinstaller
+      - name: Build EXE
+        working-directory: windows
+        run: |
+          python -m PyInstaller -y -w -n LY5000D main.py
+          copy templates.json dist\LY5000D\
+          copy README.md dist\LY5000D\
+        shell: cmd
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LY5000D-windows
+          path: windows/dist/LY5000D
