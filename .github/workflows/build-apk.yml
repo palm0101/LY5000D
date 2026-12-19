@@ -1,0 +1,16 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ArtemSBulgakov/buildozer-action@v1
+        with:
+          command: buildozer android debug
+          workdir: LY5000D_android
+          buildozer_version: stable
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LY5000D-apk
+          path: LY5000D_android/bin/*.apk
