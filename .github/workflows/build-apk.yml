@@ -15,17 +15,31 @@ jobs:
       - name: Install build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y zip unzip autoconf automake libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake libffi-dev libssl-dev
+          sudo apt-get install -y git zip unzip autoconf automake libtool libltdl-dev pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev ccache
           pip install --upgrade pip
-          pip install buildozer==1.5.0 cython==0.29.36 setuptools
+          pip install buildozer==1.5.0 "cython<3" setuptools
       - uses: actions/cache@v4
         with:
           path: ~/.buildozer
           key: buildozer-${{ hashFiles('LY5000D_android/buildozer.spec') }}
       - name: Build APK
         working-directory: LY5000D_android
-        run: yes | buildozer -v android debug
+        run: |
+          set -o pipefail
+          yes | buildozer -v android debug 2>&1 | tee build.log
+      - name: Show build error
+        if: failure()
+        working-directory: LY5000D_android
+        run: |
+          {
+            echo '## Build log tail'
+            echo '```'
+            tail -n 80 build.log 2>/dev/null || echo 'no build.log'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          grep -iE "error|exception|failed|not found" build.log 2>/dev/null | tail -n 10 | while IFS= read -r l; do echo "::error::$l"; done || true
       - uses: actions/upload-artifact@v4
+        if: success()
         with:
           name: LY5000D-apk
           path: LY5000D_android/bin/*.apk
